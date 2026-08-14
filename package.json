@@ -11,7 +11,7 @@
   "bugs": {
     "url": "https://github.com/builtbygio/node-spellchecker/issues"
   },
-  "homepage": "http://atom.github.io/node-spellchecker",
+  "homepage": "https://github.com/builtbygio/node-spellchecker",
   "scripts": {
     "test": "jasmine-focused --captureExceptions --coffee spec/"
   },
