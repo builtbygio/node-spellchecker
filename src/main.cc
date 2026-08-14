@@ -115,11 +115,8 @@ class Spellchecker : public Nan::ObjectWrap {
     }
 
     std::vector<uint16_t> text(string->Length() + 1);
-    string->Write(
-#if V8_MAJOR_VERSION > 6
-        info.GetIsolate(),
-#endif
-        reinterpret_cast<uint16_t *>(text.data()));
+    string->Write(info.GetIsolate(), 0, string->Length(),
+        reinterpret_cast<uint16_t *>(text.data()), v8::String::WriteFlags::kNone);
 
     Spellchecker* that = Nan::ObjectWrap::Unwrap<Spellchecker>(info.Holder());
 
@@ -155,11 +152,8 @@ class Spellchecker : public Nan::ObjectWrap {
     Nan::Callback *callback = new Nan::Callback(info[1].As<Function>());
 
     std::vector<uint16_t> corpus(string->Length() + 1);
-    string->Write(
-#if V8_MAJOR_VERSION > 6
-        info.GetIsolate(),
-#endif
-        reinterpret_cast<uint16_t *>(corpus.data()));
+    string->Write(info.GetIsolate(), 0, string->Length(),
+        reinterpret_cast<uint16_t *>(corpus.data()), v8::String::WriteFlags::kNone);
 
     Spellchecker* that = Nan::ObjectWrap::Unwrap<Spellchecker>(info.Holder());
 
@@ -287,7 +281,7 @@ class Spellchecker : public Nan::ObjectWrap {
     Nan::SetPrototypeMethod(tpl, "add", Spellchecker::Add);
     Nan::SetPrototypeMethod(tpl, "remove", Spellchecker::Remove);
 
-    Isolate* isolate = exports->GetIsolate();
+    Isolate* isolate = Isolate::GetCurrent();
     Local<Context> context = isolate->GetCurrentContext();
     Nan::Set(exports, Nan::New("Spellchecker").ToLocalChecked(), tpl->GetFunction(context).ToLocalChecked());
   }
@@ -299,4 +293,11 @@ void Init(Local<Object> exports, Local<Object> module) {
 
 }  // namespace
 
-NODE_MODULE(spellchecker, Init)
+static void spellchecker_chevron_register(
+    v8::Local<v8::Object> exports,
+    v8::Local<v8::Value> module,
+    v8::Local<v8::Context> context,
+    void* priv) {
+  Init(exports, v8::Local<v8::Object>::Cast(module));
+}
+NODE_MODULE_CONTEXT_AWARE(spellchecker, spellchecker_chevron_register)
